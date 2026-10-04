@@ -1,6 +1,6 @@
 pkgname = "libvips"
 pkgver = "8.18.6"
-pkgrel = 1
+pkgrel = 2
 build_style = "meson"
 configure_args = ["-Db_ndebug=true"]
 hostmakedepends = [
@@ -15,6 +15,7 @@ makedepends = [
     "giflib-devel",
     "glib-devel",
     "gobject-introspection",
+    "highway-devel",
     "imagemagick-devel",
     "libarchive-devel",
     "libexif-devel",
@@ -40,12 +41,6 @@ sha256 = "3c41e1d5458081bfa4a5bc54e116c46259c75c6760a18027764555632b9dda3e"
 # cross: broken
 # lto: lld segfaults: https://bugs.gentoo.org/921728
 options = ["!cross", "!lto"]
-
-if self.profile.arch in ["riscv64"]:
-    # riscv highway integration is weirdly broken
-    configure_args += ["-Dhighway=disabled"]
-else:
-    makedepends += ["highway-devel"]
 
 
 @subpackage("libvips-devel")
