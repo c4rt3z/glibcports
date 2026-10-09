@@ -1,5 +1,5 @@
 pkgname = "minijinja-cli"
-pkgver = "2.24.0"
+pkgver = "3.0.0"
 pkgrel = 0
 build_style = "cargo"
 make_build_args = ["--bin", "minijinja-cli"]
@@ -13,7 +13,7 @@ pkgdesc = "Jinja implementation"
 license = "Apache-2.0"
 url = "https://github.com/mitsuhiko/minijinja"
 source = f"{url}/archive/refs/tags/{pkgver}.tar.gz"
-sha256 = "18450631ca5feeb01c69c0dce4fd5917330310801866fa74717068f08e18fe3f"
+sha256 = "cc883891ce62391fa1dc86fe0e17ecda86f5cbda88d904db91497e316f445ac0"
 
 
 def install(self):
