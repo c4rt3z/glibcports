@@ -1,3 +1,4 @@
+# the vimrc is shared with vim-classic, rebuild that too if you change it
 pkgname = "vim"
 pkgver = "9.1.0880"
 pkgrel = 5
