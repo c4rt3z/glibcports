@@ -1,6 +1,6 @@
 pkgname = "emacs-console"
 pkgver = "31.1"
-pkgrel = 1
+pkgrel = 2
 build_style = "gnu_configure"
 # TODO gccjit (cba to figure it out for now)
 configure_args = [
@@ -13,10 +13,10 @@ configure_args = [
 ]
 make_check_args = [
     "EXCLUDE_TESTS="
-    " %eglot-tests.el"  # requires a variety of lsp servers
-    " %tramp-tests.el"  # TODO: fails mysteriously
-    " %package-vc-tests.el"  # TODO: hangs
-    " %dired-tests.el"  # dired-test-bug25609 fails; Guix also skip it
+    + " %eglot-tests.el"  # requires a variety of lsp servers
+    + " %tramp-tests.el"  # TODO: fails mysteriously
+    + " %package-vc-tests.el"  # TODO: hangs
+    + " %dired-tests.el"  # dired-test-bug25609 fails; Guix also skip it
 ]
 hostmakedepends = [
     "automake",
