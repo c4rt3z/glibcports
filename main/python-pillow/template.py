@@ -11,9 +11,9 @@ make_check_target = "Tests"
 make_check_args = [
     "-k",
     "not test_default_font_size "
-    "and not test_colr "
-    "and not test_colr_mask "
-    "and not test_default_font ",
+    + "and not test_colr "
+    + "and not test_colr_mask "
+    + "and not test_default_font ",
 ]
 hostmakedepends = [
     "python-build",
