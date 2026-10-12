@@ -1,0 +1,15 @@
+diff --git a/Makefile b/Makefile
+index 52f81a4..3dc75d8 100644
+--- a/Makefile
++++ b/Makefile
+@@ -34,9 +34,8 @@ $(EXE): $(SRC)
+ 		--compile src/fennel-ls.fnl >> $@
+ 	chmod 755 $@
+ 
+-install: $(EXE) build/fennel-ls.1
++install: $(EXE)
+ 	mkdir -p $(DESTDIR)$(BINDIR) && cp $< $(DESTDIR)$(BINDIR)/
+-	mkdir -p $(DESTDIR)$(MANDIR) && cp build/fennel-ls.1 $(DESTDIR)$(MANDIR)
+ 
+ ## Generating docs
+ 

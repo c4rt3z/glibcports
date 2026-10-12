@@ -1,0 +1,12 @@
+these tests lint the fennel-ls code itself and also try to run git
+diff --git a/test/init.fnl b/test/init.fnl
+index 310da7b..5d1d456 100644
+--- a/test/init.fnl
++++ b/test/init.fnl
+@@ -29,5 +29,4 @@
+        :test.code-action
+        :test.rename
+        :test.misc
+-       :test.cli
+-       :test.meta]))
++       :test.cli]))
