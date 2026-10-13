@@ -1,5 +1,5 @@
 pkgname = "1password"
-pkgver = "8.12.32"
+pkgver = "8.12.40"
 pkgrel = 0
 archs = ["x86_64"]
 depends = ["hicolor-icon-theme", "gtk+3", "xdg-utils", "zlib-ng-compat"]
@@ -8,11 +8,12 @@ license = "LicenseRef-1Password-Proprietary"
 url = "https://1password.com"
 source = f"https://downloads.1password.com/linux/tar/stable/x86_64/1password-{pkgver}.x64.tar.gz"
 source_paths = ["1password"]
-sha256 = "760e3649034c4bbefedfddec0cfebac1e677dd55482a3390119c1a2bcda27d97"
+sha256 = "0ae9645d31be78a8fb57d15f49e5fa4f0b67a0b3608797a410e8fd36f0206266"
 file_modes = {
     "opt/1Password/1Password-BrowserSupport": ("root", "onepassword", 0o2755),
 }
 options = ["!distlicense", "!scanrundeps", "!scanshlibs", "allowopt"]
+restricted = "proprietary"
 
 
 def install(self):
@@ -23,7 +24,8 @@ def install(self):
         )
 
     self.install_file(
-        "1password/resources/1password.desktop", "usr/share/applications"
+        "1password/resources/com.onepassword.OnePassword.desktop",
+        "usr/share/applications",
     )
 
     self.install_file(
@@ -37,7 +39,9 @@ def install(self):
     self.uninstall("opt/1Password/com.1password.1Password.policy.tpl")
     self.uninstall("opt/1Password/install_biometrics_policy.sh")
     self.uninstall("opt/1Password/resources/icons")
-    self.uninstall("opt/1Password/resources/1password.desktop")
+    self.uninstall(
+        "opt/1Password/resources/com.onepassword.OnePassword.desktop"
+    )
     self.uninstall("opt/1Password/resources/custom_allowed_browsers")
 
     self.install_dir("usr/bin")
