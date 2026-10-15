@@ -1,6 +1,6 @@
 pkgname = "perl-libintl-perl"
 pkgver = "1.35"
-pkgrel = 1
+pkgrel = 2
 build_style = "perl_module"
 hostmakedepends = ["perl"]
 makedepends = ["perl"]
