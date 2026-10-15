@@ -1,16 +1,16 @@
 diff --git a/autotests/mockinputmethodcompositor.cpp b/autotests/mockinputmethodcompositor.cpp
-index 7e617ef..2ac98f2 100644
+index 09177e7..686916d 100644
 --- a/autotests/mockinputmethodcompositor.cpp
 +++ b/autotests/mockinputmethodcompositor.cpp
-@@ -581,20 +581,6 @@ private Q_SLOTS:
-         QTest::qWait(200);
+@@ -775,20 +775,6 @@ private Q_SLOTS:
+         }
      }
  
 -    void testLongPressShowsOverlayPanel()
 -    {
 -        QSignalSpy overlaySpy(m_inputPanel.get(), &InputPanelV1::overlayPanelRequested);
 -
--        sendKey(KEY_A, 1200);
+-        sendKey(KEY_A, 2000);
 -        QVERIFY(overlaySpy.count() || overlaySpy.wait());
 -
 -        QSignalSpy commitStringSpy(m_inputMethod->context(), &InputMethodContext::commitStringChanged);
@@ -20,6 +20,6 @@ index 7e617ef..2ac98f2 100644
 -        QCOMPARE(commitStringSpy.first().first().toString(), QStringLiteral("à"));
 -    }
 -
-     /**
-      * Test that a Multi_key compose sequence (Multi_key + t + m → ™) is handled
-      * locally by the XKB compose state machine in OverlayController. The
+     /** Test that a short press of a key does not trigger the overlay panel and commits the expected character. */
+     void testShortPressDoesNotShowOverlayPanel()
+     {
