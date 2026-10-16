@@ -1,5 +1,5 @@
 pkgname = "zed"
-pkgver = "1.23.3"
+pkgver = "1.24.2"
 pkgrel = 0
 # wasmtime
 archs = ["aarch64", "x86_64"]
@@ -37,7 +37,7 @@ pkgdesc = "Graphical text editor"
 license = "GPL-3.0-or-later AND Apache-2.0"
 url = "https://zed.dev"
 source = f"https://github.com/zed-industries/zed/archive/v{pkgver}.tar.gz"
-sha256 = "4a5db0aced94bba54f1b8fa5b51bba849385ae869851260fbdc44385d76ee02d"
+sha256 = "8a49261546f5a3caa490ac5266d391e7e3273d51ee62fc7951fb9046d14d1452"
 # workaround code that fails with default gc-sections with lld
 # https://github.com/zed-industries/zed/issues/15902
 tool_flags = {"RUSTFLAGS": ["-Clink-arg=-Wl,-lc,-z,nostart-stop-gc"]}
