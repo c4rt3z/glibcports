@@ -1,5 +1,5 @@
 pkgname = "rustup"
-pkgver = "1.29.0"
+pkgver = "1.29.2"
 pkgrel = 0
 build_style = "cargo"
 make_build_args = [
@@ -23,7 +23,7 @@ url = "https://rustup.rs"
 source = [
     f"https://github.com/rust-lang/rustup/archive/refs/tags/{pkgver}.tar.gz"
 ]
-sha256 = ["de73d1a62f4d5409a2f6bdb1c523d8dc08aa6d9d63588db62493c19ca8f8bf55"]
+sha256 = ["ba43980f0651730631174635a0e7764831e810be08a06ae53f9c0620caef019d"]
 # check: needs a different configuration to what we build with, and fails to build
 # cross: uses host binary to generate completions
 # lintcomp: completion 'rustup' has no matching command
