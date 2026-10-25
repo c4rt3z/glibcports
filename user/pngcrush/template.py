@@ -1,6 +1,6 @@
 pkgname = "pngcrush"
 pkgver = "1.8.13"
-pkgrel = 0
+pkgrel = 1
 build_style = "makefile"
 hostmakedepends = ["pkgconf"]
 makedepends = ["libpng-devel", "zlib-ng-devel"]
