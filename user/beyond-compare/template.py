@@ -1,14 +1,15 @@
 pkgname = "beyond-compare"
-pkgver = "5.2.3.32296"
+pkgver = "5.2.7.32913"
 pkgrel = 0
 archs = ["x86_64"]
 hostmakedepends = ["bash"]
 makedepends = ["qt6-qtbase", "qt6-qtbase-printsupport", "libstdc++"]
+depends = ["bash"]
 pkgdesc = "Compare, sync, and merge files and folders"
 license = "LicenseRef-BeyondCompare-Proprietary"
 url = "https://www.scootersoftware.com"
 source = f"{url}/bcompare-{pkgver}.x86_64.tar.gz"
-sha256 = "2ed6179a20c7842439e454dd85546951b000ef865c3a87314c8f229655cbd3aa"
+sha256 = "d7cd610bd438dd84d881d2bd7d4b01c0bb6a82b33775563944e26340102321ce"
 options = ["!distlicense"]
 restricted = "proprietary"
 

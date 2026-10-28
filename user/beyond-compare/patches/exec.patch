@@ -1,0 +1,11 @@
+--- a/bcompare.sh	2026-10-28 09:53:41.115484554 +1000
++++ b/bcompare.sh	2026-10-28 09:57:10.115409901 +1000
+@@ -39,7 +39,7 @@
+ # execute the program
+ # Do NOT rebuild argv into a shell string — that re-parses filenames through
+ # bash and enables command injection ($(...), backticks, $var in filenames).
+-/bin/bash -c 'exec -a "$0" "$1" "${@:2}"' "$0" "$EXEC" "$@" > /dev/null 2>&1
++/bin/bash -c 'exec "$1" "${@:2}"' "$0" "$EXEC" "$@" > /dev/null 2>&1
+ 
+ ########################################
+ # set exit code / wait on existing instance
