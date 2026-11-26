@@ -1,7 +1,6 @@
 pkgname = "binutils"
 pkgver = "2.45.1"
-_llvmver = "22.1.8"
-pkgrel = 2
+pkgrel = 3
 build_style = "gnu_configure"
 configure_args = [
     "--prefix=/usr",
@@ -53,14 +52,8 @@ depends = [self.with_pkgver(f"binutils-{self.profile.arch}")]
 pkgdesc = "GNU binutils"
 license = "GPL-3.0-or-later"
 url = "https://www.gnu.org/software/binutils"
-source = [
-    f"$(GNU_SITE)/binutils/binutils-{pkgver}.tar.xz",
-    f"!https://raw.githubusercontent.com/llvm/llvm-project/llvmorg-{_llvmver}/llvm/tools/gold/gold-plugin.cpp>gold-plugin-{_llvmver}.cpp",
-]
-sha256 = [
-    "5fe101e6fe9d18fdec95962d81ed670fdee5f37e3f48f0bef87bddf862513aa5",
-    "210d46064ba6982a58e9b0f94e05f2d86f1b7c33a190c2a717f7c35a3b19b2fc",
-]
+source = f"$(GNU_SITE)/binutils/binutils-{pkgver}.tar.xz"
+sha256 = "5fe101e6fe9d18fdec95962d81ed670fdee5f37e3f48f0bef87bddf862513aa5"
 # resistance is futile
 options = ["bootstrap", "!check", "!lto", "linkundefver", "empty"]
 if self.stage == 0:
@@ -77,16 +70,6 @@ _targets = [
     # "riscv64",
     "x86_64",
 ]
-_gold_plugin = False  # TODO: Build when stage > 2
-
-
-def post_extract(self):
-    # we patch this, so it needs to be present
-    self.cp(
-        self.sources_path / f"gold-plugin-{_llvmver}.cpp", "gold-plugin.cpp"
-    )
-
-
 # configure for one target
 def _configure_tgt(self, tgt):
     cargs = [*self.configure_args]
@@ -131,26 +114,11 @@ def configure(self):
 
 
 def build(self):
-    from cbuild.util import compiler
 
     for tgtn in _targets:
         with self.stamp(f"{tgtn}_build") as s:
             s.check()
             self.make.build(wrksrc=f"build-{tgtn}")
-
-    if _gold_plugin:
-        compiler.CXX(self).invoke(
-            ["gold-plugin.cpp"],
-            "LLVMgold.so",
-            flags=[
-                "-Iinclude",
-                "-shared",
-                "-fvisibility=hidden",
-                "-fPIC",
-                "-lLLVM",
-                "-Wl,--no-undefined",
-            ],
-        )
 
 
 def install(self):
@@ -181,11 +149,6 @@ def install(self):
         )
 
     self.make.install(wrksrc=f"build-{self.profile.arch}")
-
-    # lto plugin
-    if _gold_plugin:
-        self.install_file("LLVMgold.so", "usr/lib", mode=0o755)
-        self.install_link("usr/lib/bfd-plugins/LLVMgold.so", "../LLVMgold.so")
 
     for m in ["dlltool", "windres", "windmc"]:
         self.uninstall(f"usr/share/man/man1/{m}.1")
@@ -268,8 +231,6 @@ def _(self):
     take = [
         "usr/lib/bfd-plugins",
     ]
-    if _gold_plugin:
-        take.append("usr/lib/LLVMgold.so")
 
     return take
 

@@ -2,14 +2,6 @@ from cbuild.core import logger
 import shlex
 
 
-def _get_lld_cpuargs(lthreads):
-    return [
-        # lld does not gain any non-lto benefit past 16, and is only slower
-        f"--threads={min(lthreads, 16)}",
-        f"--thinlto-jobs={lthreads}",
-    ]
-
-
 class GnuLike:
     def __init__(self, tmpl, cexec, default_flags, default_ldflags):
         self.template = tmpl

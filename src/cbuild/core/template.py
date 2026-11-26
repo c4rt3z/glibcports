@@ -1983,17 +1983,6 @@ class Template(Package):
         ):
             allow_network = False
 
-        lld_args = compiler._get_lld_cpuargs(self.link_threads)
-        if self.options["linkundefver"]:
-            lld_args += ["--undefined-version"]
-        if not self.options["linkrelax"]:
-            lld_args += ["--no-relax"]
-        if self.use_ltocache:
-            lld_args += [
-                f"--thinlto-cache-policy=cache_size_bytes={self.use_ltocache}",
-                "--thinlto-cache-dir=/cbuild_cache/lld_thinlto_cache",
-            ]
-
         binpath += [str(self.chroot_statedir / "wrappers")]
 
         if path:
@@ -2016,7 +2005,6 @@ class Template(Package):
             stdout=stdout,
             stderr=stderr,
             input=input,
-            lldargs=lld_args,
             binpath=binpath,
             term=True,
             tmpfiles=tmpfiles,

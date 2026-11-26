@@ -67,8 +67,7 @@ def get_hardening(prof, tmpl, hlist=None):
     return hdict
 
 
-# stuff that should go in both regular and linker flags, as it
-# involves linking an extra runtime component (from compiler-rt)
+# stuff that should go in both regular and linker flags
 def _get_archflags(prof, tmpl, hard, name):
     sflags = []
     ubsan = False
@@ -164,20 +163,6 @@ def _get_hldflags(prof, tmpl, tharden):
 
     if tmpl.options["relr"] and prof._has_relr(tmpl.stage):
         hflags.append("-Wl,-z,pack-relative-relocs")
-
-    # cfi uses the ubsan runtime for error printing
-    if tmpl.options["sanruntime"] and (hard["int"] or hard["cfi"]):
-        hflags += [
-            "/"
-            + str(
-                (
-                    list((paths.bldroot() / "usr/lib/clang").iterdir())[0]
-                    / "lib"
-                    / prof._triplet
-                    / "libclang_rt.ubsan_standalone.a"
-                ).relative_to(paths.bldroot())
-            )
-        ]
 
     hflags += ["-Wl,-O2"]
 
@@ -437,7 +422,6 @@ class Profile:
         return _flag_types
 
     def _has_lto(self, stage):
-        # FIXME: enable when this is fixed in clang
         if self._arch == "riscv64" or self._arch == "loongarch64":
             return False
         # probably not worth it, no scudo makes linking slow

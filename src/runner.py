@@ -1874,7 +1874,6 @@ def do_pkg(tgt, pkgn=None, force=None, check=None, stage=None):
                 "SHELL": "/bin/sh",
             },
             wrkdir=curwrk,
-            lldargs=compiler._get_lld_cpuargs(opt_lthreads),
             term=True,
         )
         return

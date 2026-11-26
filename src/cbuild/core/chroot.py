@@ -305,7 +305,7 @@ def _ensure_libgcc_s(root):
         libdir = pathlib.Path(root) / "usr/lib"
         one = libdir / "libgcc_s.so.1"
         dev = libdir / "libgcc_s.so"
-        if one.exists() and not dev.exists():
+        if one.exists() and not os.path.lexists(dev):
             dev.symlink_to("libgcc_s.so.1")
     except (OSError, FileExistsError):
         pass
@@ -363,6 +363,7 @@ def install():
     logger.get().out("cbuild: container set up successfully!")
 
     paths.prepare()
+    _ensure_libgcc_s(paths.bldroot())
     _prepare()
     chroot_check(True, False)
     _init()
@@ -694,7 +695,6 @@ def enter(
     binpkgs_rw=False,
     tmpfiles=None,
     binpath=None,
-    lldargs=None,
     term=False,
     debug=False,
 ):
@@ -856,13 +856,6 @@ def enter(
         tmpfd = os.open(tmpf, os.O_RDONLY)
         fdlist.append(tmpfd)
         bcmd += ["--ro-bind-data", str(tmpfd), f"/tmp/{tmpf.name}"]
-
-    if lldargs:
-        rfd, wfd = os.pipe()
-        os.write(wfd, "\n".join(lldargs).encode())
-        os.close(wfd)
-        fdlist.append(rfd)
-        bcmd += ["--ro-bind-data", str(rfd), "/tmp/cbuild-lld-args"]
 
     if fakeroot:
         bcmd += [
