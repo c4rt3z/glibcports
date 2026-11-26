@@ -352,7 +352,7 @@ def install():
     with flock.lock(lkp):
         irun = apki.call(
             "add",
-            ["--usermode", "--no-scripts", *_extra_pkgs],
+            ["--usermode", "--no-scripts", "--cache=no", "--cache-packages=no", *_extra_pkgs],
             template.get_cats(),
             arch=host_cpu(),
         )
