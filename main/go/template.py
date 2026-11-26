@@ -55,7 +55,7 @@ def build(self):
         wrksrc="src",
         env={
             "GOROOT": str(self.chroot_cwd),
-            "CC": "clang",
+            "CC": self.get_tool("CC"),
         },
     )
 

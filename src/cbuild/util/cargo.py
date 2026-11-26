@@ -53,8 +53,8 @@ def get_environment(pkg, jobs=None, cache=False):
         "ZSTD_SYS_USE_PKG_CONFIG": "1",
         # libsqlite3-sys
         "LIBSQLITE3_SYS_USE_PKG_CONFIG": "1",
-        # cc-rs: make sure host compiler autoguess behavior is bypassed
-        "HOST_CC": "clang",
+        # cc-rs: use the configured default host compiler instead of autoguessing
+        "HOST_CC": pkg.get_tool("CC"),
         "HOST_CFLAGS": "-O2",
     }
 

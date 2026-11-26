@@ -17,3 +17,5 @@ bootstrap.*
 # custom configs
 .gram/
 .nvim.lua
+
+usr/

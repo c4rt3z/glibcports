@@ -1,7 +1,7 @@
 pkgname = "binutils"
 pkgver = "2.45.1"
 _llvmver = "22.1.8"
-pkgrel = 1
+pkgrel = 2
 build_style = "gnu_configure"
 configure_args = [
     "--prefix=/usr",
@@ -198,11 +198,14 @@ def install(self):
             f"{f.name}.bfd.1",
         )
 
-    self.uninstall("usr/bin/ld")
     self.rename(
         "usr/share/man/man1/ld.1",
         "ld.bfd.1",
     )
+
+    # our default toolchain (GCC) uses ld, so keep it available
+    self.uninstall("usr/bin/ld")
+    self.install_link("usr/bin/ld", "ld.bfd")
 
     # rename some tools to prefixed versions - conflicts with llvm
     for p in [

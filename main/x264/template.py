@@ -20,7 +20,7 @@ match self.profile.arch:
     case "x86_64":
         tools = {"AS": "nasm"}
     case _:
-        tools = {"AS": "clang"}
+        tools = {"AS": "as"}
 
 match self.profile.endian:
     case "big":

@@ -77,12 +77,12 @@ SET(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 """)
         cargs.append("-DCMAKE_TOOLCHAIN_FILE=cross.cmake")
 
-    # this is necessary for lto to work correctly
     if pkg.stage >= 2:
         cargs += [
             f"-DCMAKE_AR=/usr/bin/{pkg.get_tool('AR')}",
             f"-DCMAKE_NM=/usr/bin/{pkg.get_tool('NM')}",
             f"-DCMAKE_RANLIB=/usr/bin/{pkg.get_tool('RANLIB')}",
+            f"-DCMAKE_STRIP=/usr/bin/{pkg.get_tool('STRIP')}",
         ]
 
     # TODO: try put these args in a toolchain file like above even for native, if it

@@ -1,6 +1,6 @@
 pkgname = "ccache"
 pkgver = "4.13.6"
-pkgrel = 0
+pkgrel = 1
 build_style = "cmake"
 configure_args = [
     "-DENABLE_TESTING=ON",
@@ -40,7 +40,7 @@ if self.profile.arch in ["loongarch64"]:
 
 def post_install(self):
     self.install_dir("usr/lib/ccache/bin")
-    self.install_link("usr/lib/ccache/bin/clang", "../../../bin/ccache")
-    self.install_link("usr/lib/ccache/bin/clang++", "../../../bin/ccache")
+    self.install_link("usr/lib/ccache/bin/gcc", "../../../bin/ccache")
+    self.install_link("usr/lib/ccache/bin/g++", "../../../bin/ccache")
     self.install_link("usr/lib/ccache/bin/cc", "../../../bin/ccache")
     self.install_link("usr/lib/ccache/bin/c++", "../../../bin/ccache")

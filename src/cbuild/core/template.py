@@ -1265,32 +1265,45 @@ class Template(Package):
             if tf not in self.tool_flags:
                 self.tool_flags[tf] = []
 
-        if "CC" not in self.tools:
-            self.tools["CC"] = "clang"
-        if "CXX" not in self.tools:
-            self.tools["CXX"] = "clang++"
-        if "CPP" not in self.tools:
-            self.tools["CPP"] = "clang-cpp"
-        if "LD" not in self.tools:
-            self.tools["LD"] = "ld.lld"
-        if "PKG_CONFIG" not in self.tools:
-            self.tools["PKG_CONFIG"] = "pkg-config"
-        if "NM" not in self.tools:
-            self.tools["NM"] = "nm"
-        if "AR" not in self.tools:
-            self.tools["AR"] = "ar"
-        if "AS" not in self.tools:
-            self.tools["AS"] = "clang"
-        if "RANLIB" not in self.tools:
-            self.tools["RANLIB"] = "ranlib"
-        if "STRIP" not in self.tools:
-            self.tools["STRIP"] = "strip"
-        if "OBJDUMP" not in self.tools:
-            self.tools["OBJDUMP"] = "objdump"
-        if "OBJCOPY" not in self.tools:
-            self.tools["OBJCOPY"] = "objcopy"
-        if "READELF" not in self.tools:
-            self.tools["READELF"] = "readelf"
+        # toolchain defaults. during stage 0 we build against the host
+        # system, which has its own plain-named tools, so we only flip to
+        # the prefixed binutils-style names once we are in the buildroot.
+        if self.stage == 0:
+            toolset = {
+                "CC": "gcc",
+                "CXX": "g++",
+                "CPP": "cpp",
+                "LD": "ld",
+                "PKG_CONFIG": "pkg-config",
+                "NM": "nm",
+                "AR": "ar",
+                "AS": "as",
+                "RANLIB": "ranlib",
+                "STRIP": "strip",
+                "OBJDUMP": "objdump",
+                "OBJCOPY": "objcopy",
+                "READELF": "readelf",
+            }
+        else:
+            toolset = {
+                "CC": "gcc",
+                "CXX": "g++",
+                "CPP": "cpp",
+                "LD": "ld.bfd",
+                "PKG_CONFIG": "pkg-config",
+                "NM": "gnm",
+                "AR": "gar",
+                "AS": "as",
+                "RANLIB": "granlib",
+                "STRIP": "gstrip",
+                "OBJDUMP": "gobjdump",
+                "OBJCOPY": "gobjcopy",
+                "READELF": "greadelf",
+            }
+
+        for k, v in toolset.items():
+            if k not in self.tools:
+                self.tools[k] = v
 
     def setup_reproducible(self):
         if self.source_date_epoch:

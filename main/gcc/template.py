@@ -1,10 +1,9 @@
-# rebuild on major clang version updates
 pkgname = "gcc"
-_clangver = "22"
 pkgver = "16.2.0"
 _bver = pkgver
 _mnver = _bver[0 : _bver.rfind(".")]
-pkgrel = 0
+_trip = self.profile.triplet
+pkgrel = 1
 build_style = "gnu_configure"
 configure_args = [
     "--disable-cet",
@@ -12,8 +11,6 @@ configure_args = [
     "--disable-nls",
     "--disable-libssp",
     "--disable-libstdcxx-pch",
-    # we can't enable this yet as the compiler-rt builtins don't have quad yet
-    # TODO for llvm 18 i guess? could work around it probably
     "--disable-libquadmath",
     "--disable-libquadmath-support",
     "--disable-multilib",
@@ -25,9 +22,7 @@ configure_args = [
     "--enable-__cxa_atexit",
     "--enable-default-pie",
     "--enable-default-ssp",
-    # more languages later
-    # "--enable-languages=c,c++,objc,fortran",
-    "--enable-languages=c,c++",
+    "--enable-languages=c,c++,objc,fortran",
     "--enable-linker-build-id",
     "--with-matchpd-partitions=32",
     "--enable-plugins",
@@ -40,8 +35,6 @@ configure_args = [
     "--with-gnu-ld",
     "--with-linker-hash-style=gnu",
     f"--with-gxx-include-dir=/usr/include/c++/{_bver}",
-    "--with-gxx-libcxx-include-dir=/usr/include/c++/v1",
-    # "libat_cv_have_ifunc=no",
 ]
 configure_gen = []
 hostmakedepends = [
@@ -53,20 +46,15 @@ hostmakedepends = [
     "texinfo",
 ]
 makedepends = [
-    # "libcxx-devel-static",
-    # "libucontext-devel",
-    # "libunwind-devel-static",
     "zstd-devel",
 ]
 depends = [
     f"binutils-{self.profile.arch}",
-    #  f"clang-rt-devel~{_clangver}",
-    #  f"libcxx-devel~{_clangver}",
 ]
 pkgdesc = "GNU Compiler Collection"
 license = "GPL-3.0-or-later"
 url = "https://gcc.gnu.org"
-source = [f"$(GNU_SITE)/gcc/gcc-{pkgver}/gcc-{pkgver}.tar.xz"]
+source = f"$(GNU_SITE)/gcc/gcc-{pkgver}/gcc-{pkgver}.tar.xz"
 source_paths = ["."]
 sha256 = "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e"
 
@@ -82,18 +70,21 @@ if self.stage == 0:
         "91204cd32f164bd3b7c992d4a6a8ce6519511aadab30f78b6982d0bf8d73e931",
         "b67ba0383ef7e8a8563734e2e889ef5ec3c3b898a01d00fa0a6869ad81c6ce01",
     ]
-
 hardening = ["!int", "!format", "!var-init"]
 # no tests to run
-options = ["bootstrap", "!check", "!lto", "!relr", "!cross", "!scanshlibs"]
-if self.stage == 0:
-    # SONAME: libc.so.6 (unknown provider)
-    # SONAME: ld-linux-x86-64.so.2 (unknown provider)
-    # SONAME: libm.so.6 (unknown provider)
-    options += ["!scanrundeps"]
+options = ["!check", "!lto", "!relr", "!cross", "!scanshlibs"]
+
+if self.stage > 0:
+    makedepends += [
+        "gmp-devel",
+        "isl-devel",
+        "mpc-devel",
+        "mpfr-devel",
+        "zlib-ng-compat-devel",
+    ]
 
 if self.stage == 0:
-    # Stop these being pulled in from the host
+    # stop those being pulled in from the host
     configure_args += [
         "--without-isl",
         "--without-zstd",
@@ -108,47 +99,21 @@ else:
         "--with-system-zlib",
         "--with-zstd",
     ]
-    makedepends += [
-        "gmp-devel",
-        "isl-devel",
-        "mpc-devel",
-        "mpfr-devel",
-        "zlib-ng-compat-devel",
-        "zstd-devel",
-    ]
 
-# when bootstrapping, this will check the actual profile
-with self.use_profile(self.profile.arch) as _pf:
-    _trip = _pf.triplet
+# we cannot use clang, gcc expects binutils; during stage 0 we use the
+# host tools, once we are in the buildroot use the prefixed ones
+if self.stage > 0:
+    tools = {
+        "AS": "as",
+        "LD": "ld.bfd",
+        "OBJDUMP": "gobjdump",
+    }
 
-configure_args += [f"--build={_trip}"]
-
-# we cannot use clang, gcc expects binutils
-tools = {"AS": "as", "LD": "ld.bfd", "OBJDUMP": "gobjdump"}
-# give the build the builtins library in all cases that use LDFLAGS
-tool_flags = {"LDFLAGS": [f"-L/usr/lib/clang/{_clangver}/lib/{_trip}"]}
-# sigh
 nopie_files = [
     "usr/bin/*",
     f"usr/lib/gcc/{_trip}/{_mnver}/*",
     f"usr/lib/gcc/{_trip}/{_mnver}/plugin/*",
 ]
-# skip those
-broken_symlinks = [
-    f"usr/lib/gcc/{_trip}/{_mnver}/libclang_rt.builtins.a",
-]
-
-# not all archs have gcc-bootstrap and on some using the regular host
-# clang to bootstrap is fine, but where we can bootstrap with gcc, do
-# so in order to avoid trouble
-_use_bootstrap = False
-
-#  match self.profile.arch:
-#      case (
-#          "aarch64" | "armv7" | "ppc64le" | "ppc64" | "ppc" | "riscv64" | "x86_64"
-#      ):
-#          _use_bootstrap = True
-#          hostmakedepends += ["gcc-bootstrap"]
 
 match self.profile.arch:
     case "aarch64":
@@ -193,23 +158,11 @@ match self.profile.arch:
             "--with-abi=lp64d",
         ]
 
-match self.profile.arch:
-    case "ppc" | "x86":
-        makedepends += ["musl-libssp-static"]
-        depends += ["musl-libssp-static"]
-        configure_args += ["--enable-autolink-libssp"]
-
 
 def init_configure(self):
-    if self.stage > 0:
-        cfl = self.get_cflags(shell=True)
-        cxfl = self.get_cxxflags(shell=True)
-        ldfl = self.get_ldflags(shell=True)
-    else:
-        # TODO: Nice way to do this
-        cfl = self.get_cflags(shell=True).replace("-rtlib=compiler-rt", "")
-        cxfl = cfl
-        ldfl = self.get_ldflags(shell=True).replace("-fuse-ld=lld", "")
+    cfl = self.get_cflags(shell=True)
+    cxfl = self.get_cxxflags(shell=True)
+    ldfl = self.get_ldflags(shell=True)
     self.env["AWK"] = "gawk"
     self.env["CFLAGS_FOR_TARGET"] = cfl
     self.env["CXXFLAGS_FOR_TARGET"] = cxfl
@@ -217,45 +170,30 @@ def init_configure(self):
     self.env["BOOT_CFLAGS"] = cfl
     self.env["BOOT_CXXFLAGS"] = cxfl
     self.env["BOOT_LDFLAGS"] = ldfl
-    # bypass clang
-    if _use_bootstrap:
-        self.env["CC"] = (
-            "/usr/lib/gcc-bootstrap/bin/gcc -I/usr/include -L/usr/lib"
-        )
-        self.env["CXX"] = (
-            "/usr/lib/gcc-bootstrap/bin/g++ -I/usr/include -L/usr/lib"
-        )
 
 
 def post_install(self):
     # version symlink
     self.rename(f"usr/lib/gcc/{_trip}/{_bver}", f"{_mnver}")
 
-    # link the runtime and nuke libgcc
-    self.install_link(
-        f"usr/lib/gcc/{_trip}/{_mnver}/libclang_rt.builtins.a",
-        f"../../../clang/{_clangver}/lib/{_trip}/libclang_rt.builtins.a",
-    )
-    # self.uninstall(f"usr/lib/gcc/{_trip}/{_mnver}/libgcc*.a", glob=True)
-    # nuke libstdc++; this build is not compatible with chimera
-    # self.uninstall("usr/include/c++")
-    # self.uninstall("usr/lib/libstdc++*", glob=True)
-    # self.uninstall("usr/lib/libsupc++.*", glob=True)
-    # self.uninstall("usr/share/gcc-*/python/libstdcxx", glob=True)
-    # other stuff we don't want
-    self.uninstall("usr/lib/libatomic*.*", glob=True)
-    self.uninstall("usr/lib/libgcc_s*.*", glob=True)
-    # provided by clang
-    self.uninstall("usr/bin/c++")
-    self.uninstall(f"usr/bin/{_trip}-c++")
-    # hardlinks
-    for f in ["g++", "gcc", "gcc-ar", "gcc-nm", "gcc-ranlib"]:  # , "gfortran"]:
+    # posix plain C name
+    self.install_link("usr/bin/cc", "gcc")
+
+    # hardlinks -> recreate as symlinks so 001_hardlinks passes
+    for f in ["g++", "gcc", "gcc-ar", "gcc-nm", "gcc-ranlib"]:
         self.uninstall(f"usr/bin/{_trip}-{f}")
         self.install_link(f"usr/bin/{_trip}-{f}", f)
     self.uninstall(f"usr/bin/{_trip}-gcc")
     self.uninstall(f"usr/bin/{_trip}-gcc-{_bver}")
     self.install_link(f"usr/bin/{_trip}-gcc-{_bver}", "gcc")
     self.install_link(f"usr/bin/{_trip}-gcc", f"{_trip}-gcc-{_bver}")
+    # c++ is hardlinked to g++ by GCC; break it
+    self.uninstall("usr/bin/c++")
+    self.uninstall(f"usr/bin/{_trip}-c++")
+    self.install_link("usr/bin/c++", "g++")
+    self.install_link(f"usr/bin/{_trip}-c++", "g++")
+    # gfortran is hardlinked with its triplet alias
+    self.uninstall(f"usr/bin/{_trip}-gfortran")
     # lto plugin symlink
     self.install_dir("usr/lib/bfd-plugins")
     self.install_link(
@@ -275,6 +213,9 @@ def _(self):
 
     return [
         f"usr/lib/gcc/{_trip}/{_mnver}/libgcc*.a",
+        "?usr/lib/libatomic.a",
+        "?usr/lib/libatomic.so*",
+        "?usr/lib/libgcc_s.so*",
     ]
 
 
@@ -283,11 +224,11 @@ def _(self):
     self.subdesc = "C++ standard library"
     if self.stage == 0:
         # 0:00:02.934 =>   SONAME: libm.so.6 (unknown provider)
+        # 
         # 0:00:02.940 =>   SONAME: libc.so.6 (unknown provider)
         # 0:00:02.946 =>   SONAME: ld-linux-x86-64.so.2 (unknown provider)
         self.options += ["!scanrundeps"]
 
-    # TODO: self.uninstall("usr/share/gcc-*/python/libstdcxx", glob=True)
     return ["usr/lib/libstdc++*", "usr/lib/libsupc++.*"]
 
 
@@ -336,50 +277,49 @@ def _(self):
     return ["usr/lib/libitm.so.*"]
 
 
-#  @subpackage("gcc-fortran")
-#  def _(self):
-#      self.subdesc = "Fortran frontend"
-#      self.depends = [self.parent]
-#      self.nopie_files = [
-#          "usr/bin/gfortran",
-#          f"usr/lib/gcc/{_trip}/{_mnver}/f951",
-#      ]
-#      return [
-#          "usr/bin/gfortran",
-#          "usr/bin/*-gfortran",
-#          "usr/lib/libgfortran.spec",
-#          "usr/lib/libgfortran.a",
-#          "usr/lib/libgfortran.so",
-#          f"usr/lib/gcc/{_trip}/{_mnver}/f951",
-#          f"usr/lib/gcc/{_trip}/{_mnver}/libcaf_single.a",
-#          f"usr/lib/gcc/{_trip}/{_mnver}/finclude",
-#          "usr/share/info/gfortran.info",
-#          "usr/share/man/man1/gfortran.1",
-#      ]
+@subpackage("gcc-fortran")
+def _(self):
+    self.subdesc = "Fortran frontend"
+    self.depends = [self.parent]
+    self.nopie_files = [
+        "usr/bin/gfortran",
+        f"usr/lib/gcc/{_trip}/{_mnver}/f951",
+    ]
+    return [
+        "usr/bin/gfortran",
+        "usr/lib/libgfortran.spec",
+        "usr/lib/libgfortran.a",
+        "usr/lib/libgfortran.so",
+        f"usr/lib/gcc/{_trip}/{_mnver}/f951",
+        f"usr/lib/gcc/{_trip}/{_mnver}/libcaf_single.a",
+        f"usr/lib/gcc/{_trip}/{_mnver}/finclude",
+        "usr/share/info/gfortran.info",
+        "usr/share/man/man1/gfortran.1",
+    ]
 
 
-#  @subpackage("gcc-objc")
-#  def _(self):
-#      self.subdesc = "Objective-C"
-#      self.depends = [self.parent]
-#      self.nopie_files = [
-#          f"usr/lib/gcc/{_trip}/{_mnver}/cc1obj",
-#      ]
-#      return [
-#          "usr/lib/libobjc.a",
-#          "usr/lib/libobjc.so",
-#          f"usr/lib/gcc/{_trip}/{_mnver}/include/objc",
-#          f"usr/lib/gcc/{_trip}/{_mnver}/cc1obj",
-#      ]
+@subpackage("gcc-objc")
+def _(self):
+    self.subdesc = "Objective-C"
+    self.depends = [self.parent]
+    self.nopie_files = [
+        f"usr/lib/gcc/{_trip}/{_mnver}/cc1obj",
+    ]
+    return [
+        "usr/lib/libobjc.a",
+        "usr/lib/libobjc.so",
+        f"usr/lib/gcc/{_trip}/{_mnver}/include/objc",
+        f"usr/lib/gcc/{_trip}/{_mnver}/cc1obj",
+    ]
 
 
-#  @subpackage("gcc-fortran-libs")
-#  def _(self):
-#      self.subdesc = "Fortran runtime library"
-#      return ["usr/lib/libgfortran.so.*"]
+@subpackage("gcc-fortran-libs")
+def _(self):
+    self.subdesc = "Fortran runtime library"
+    return ["usr/lib/libgfortran.so.*"]
 
 
-#  @subpackage("gcc-objc-libs")
-#  def _(self):
-#      self.subdesc = "Objective-C runtime library"
-#      return ["usr/lib/libobjc.so.*"]
+@subpackage("gcc-objc-libs")
+def _(self):
+    self.subdesc = "Objective-C runtime library"
+    return ["usr/lib/libobjc.so.*"]

@@ -1,0 +1,11 @@
+--- a/src/includes/dinit-util.h
++++ b/src/includes/dinit-util.h
+@@ -720,7 +720,7 @@
+     template <typename ...Args>
+     void construct(T *obj, Args&&... args)
+     {
+-        std::allocator<T>::construct(obj, std::forward<Args>(args)...);
++        ::new((void*)obj) T(std::forward<Args>(args)...);
+     }
+ };
+ 

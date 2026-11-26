@@ -317,7 +317,8 @@ tools = {
     "CPP": "cpp",
     "AS": "as",
     "LD": "ld.bfd",
-    "OBJDUMP": "objdump",  # TODO: gobjdump?
+    # the buildroot uses the prefixed names, the host system does not
+    "OBJDUMP": "gobjdump" if self.stage > 0 else "objdump",
 }
 # resistance is futile
 options = ["bootstrap", "!check", "etcfiles", "!lto"]  # TODO: check

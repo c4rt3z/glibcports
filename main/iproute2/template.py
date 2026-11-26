@@ -3,7 +3,7 @@ pkgver = "7.1.0"
 pkgrel = 0
 build_style = "configure"
 configure_args = ["--color", "auto"]
-configure_env = {"CC": "clang"}
+configure_env = {"CC": "gcc"}
 make_install_args = ["SBINDIR=/usr/bin"]
 hostmakedepends = [
     "bison",

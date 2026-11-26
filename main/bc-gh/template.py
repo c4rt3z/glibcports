@@ -28,7 +28,7 @@ def configure(self):
         env={
             "PREFIX": "/usr",
             "DESTDIR": self.chroot_destdir,
-            "HOSTCC": "clang",
+            "HOSTCC": "gcc",
             "HOSTCFLAGS": self.get_cflags(shell=True, target="host"),
         },
     )

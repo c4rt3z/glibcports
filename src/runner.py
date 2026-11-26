@@ -741,8 +741,8 @@ def bootstrap(tgt):
 
         # extra program checks
         for prog in [
-            "clang",
-            "lld",
+            "gcc",
+            "ld",
             "cmake",
             "meson",
             "patch",
