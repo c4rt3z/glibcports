@@ -400,29 +400,24 @@ def _setup_dummy(rootp, archn):
         return f"{tobj.pkgver}-r{tobj.pkgrel}"
 
     fortify_ver = _get_ver("fortify-headers")
-    atomic_ver = _get_ver("libatomic-chimera")
     files_ver = _get_ver("base-files")
-    musl_ver = _get_ver("musl")
-    llvm_ver = _get_ver("llvm")
+    glibc_ver = _get_ver("glibc")
+    gcc_ver = _get_ver("gcc")
 
     provides = [
         f"base-files={files_ver}",
         f"fortify-headers={fortify_ver}",
-        f"libatomic-chimera={atomic_ver}",
-        f"libatomic-chimera-devel={atomic_ver}",
-        f"musl={musl_ver}",
-        f"musl-devel={musl_ver}",
-        f"libcxx={llvm_ver}",
-        f"libcxx-devel={llvm_ver}",
-        f"libcxxabi={llvm_ver}",
-        f"libcxxabi-devel={llvm_ver}",
-        f"libunwind={llvm_ver}",
-        f"libunwind-devel={llvm_ver}",
-        "so:libc.so=0",
-        "so:libc++abi.so.1=1.0",
-        "so:libc++.so.1=1.0",
-        "so:libatomic.so.1=1.69.0",
-        "so:libunwind.so.1=1.0",
+        f"glibc={glibc_ver}",
+        f"glibc-devel={glibc_ver}",
+        f"gcc={gcc_ver}",
+        f"gcc-libs={gcc_ver}",
+        f"libstdc++={gcc_ver}",
+        f"libstdc++-devel={gcc_ver}",
+        "so:libc.so.6=1",
+        "so:ld-linux-x86-64.so.2=1",
+        "so:libgcc_s.so.1=1",
+        "so:libatomic.so.1=1.2.0",
+        "so:libstdc++.so.6=1",
     ]
 
     try:

@@ -13,7 +13,7 @@ options = [
     "!lintstatic",
     "brokenlinks",
 ]
-broken = "not currently used/incompatible"
+broken = "not currently used/incompatible; GCC is the main toolchain"
 
 match self.profile.arch:
     case "aarch64":
