@@ -293,6 +293,24 @@ def shell_update(rnet, dirty):
             raise errors.CbuildException("failed to update pkg database")
 
 
+
+def _ensure_libgcc_s(root):
+    """Keep `-lgcc_s` working once libgcc_s.so.1 is installed.
+
+    GCC links against `libgcc_s.so`, the dev symlink; our `gcc-libs`
+    package owns it, but we seed it too so ordering/cleanup cannot break
+    linking before `gcc-libs` is installed.
+    """
+    try:
+        libdir = pathlib.Path(root) / "usr/lib"
+        one = libdir / "libgcc_s.so.1"
+        dev = libdir / "libgcc_s.so"
+        if one.exists() and not dev.exists():
+            dev.symlink_to("libgcc_s.so.1")
+    except (OSError, FileExistsError):
+        pass
+
+
 def initdb(path=None):
     # we init the database ourselves
     if not path:
@@ -312,6 +330,8 @@ def initdb(path=None):
 
     (path / "usr/lib/apk/db/installed").touch()
     (path / "etc/apk/world").touch()
+
+    _ensure_libgcc_s(path)
 
 
 def install():
@@ -547,6 +567,7 @@ def cleanup_world(bootstrapping, prof=None, perform=True):
         return
 
     paths.prepare()
+    _ensure_libgcc_s(paths.bldroot())
 
     # in some cases we want to bail early without dealing with world at all
     if not perform:

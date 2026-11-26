@@ -1,11 +1,11 @@
 pkgname = "base-bootstrap"
 pkgver = "0.1"
-pkgrel = 2
+pkgrel = 3
 build_style = "meta"
 depends = [
     "apk-tools",
     "chimerautils",
-    "llvm-libgcc",
+    "gcc-libs",
 ]
 pkgdesc = "Minimal set of packages suitable for containers"
 license = "custom:meta"
